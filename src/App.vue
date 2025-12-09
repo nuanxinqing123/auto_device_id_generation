@@ -12,6 +12,51 @@ const form = reactive({
   count: 10
 })
 
+// 预设数据
+const presets = [
+  { id: '45923595', model: 'soft-ice' },
+  { id: '71550426', model: 'sys_function' },
+  { id: '91542687', model: 'rb_test' },
+  { id: '63990641', model: 'HT-XFX' },
+  { id: '93800729', model: 'HT-G100WE' },
+  { id: '48573339', model: 'HK-103PLUS' },
+  { id: '91054007', model: 'HT-100Pro' },
+  { id: '37600626', model: 'XK-ZBJ-M9-SY' },
+  { id: '02323196', model: 'HT-101Pro' }
+]
+
+interface SuggestionItem {
+  value: string
+  link: string
+}
+
+// 建议查询 - 产品ID
+const querySearchProductId = (queryString: string, cb: (arg: SuggestionItem[]) => void) => {
+  const results = presets.map(p => ({ value: p.id, link: p.model }))
+  const filtered = queryString
+    ? results.filter(item => item.value.toLowerCase().includes(queryString.toLowerCase()))
+    : results
+  cb(filtered)
+}
+
+// 建议查询 - 型号
+const querySearchModelName = (queryString: string, cb: (arg: SuggestionItem[]) => void) => {
+  const results = presets.map(p => ({ value: p.model, link: p.id }))
+  const filtered = queryString
+    ? results.filter(item => item.value.toLowerCase().includes(queryString.toLowerCase()))
+    : results
+  cb(filtered)
+}
+
+// 选中处理 - 自动填充对应项
+const handleSelectProductId = (item: SuggestionItem) => {
+  form.modelName = item.link
+}
+
+const handleSelectModelName = (item: SuggestionItem) => {
+  form.productId = item.link
+}
+
 // Generated Data
 const tableData = ref<DeviceData[]>([])
 const generated = ref(false)
@@ -145,12 +190,24 @@ const exportHummingbirdExcel = () => {
         <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item label="产品ID (Product ID)">
-              <el-input v-model="form.productId" placeholder="例如: 02323196" />
+              <el-autocomplete
+                v-model="form.productId"
+                :fetch-suggestions="querySearchProductId"
+                placeholder="例如: 02323196"
+                @select="handleSelectProductId"
+                style="width: 100%"
+              />
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="设备型号 (Model)">
-              <el-input v-model="form.modelName" placeholder="例如: HT-101Pro-DW(Dicos)" />
+              <el-autocomplete
+                  v-model="form.modelName"
+                  :fetch-suggestions="querySearchModelName"
+                  placeholder="例如: HT-101Pro-DW(Dicos)"
+                  @select="handleSelectModelName"
+                  style="width: 100%"
+                />
             </el-form-item>
           </el-col>
         </el-row>
